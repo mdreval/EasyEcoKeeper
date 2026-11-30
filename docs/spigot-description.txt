@@ -21,6 +21,7 @@ EasyEcoKeeper fixes all of this without modifying EasyEco. It works through Easy
 [*][B]Balance editing:[/B] set, give, take and move money for online and offline players on any map.
 [*][B]Per-map starting balance[/B] for players who are new to a map.
 [*][B]Audit log:[/B] every admin action and moved transfer is written to admin-actions.log and to EasyEco's history.
+[*][B]English and Russian:[/B] choose the language in config.yml; every text can be edited in lang/en.yml and lang/ru.yml.
 [*]Maps can be given as a group name, a short name or a world name; full tab completion.
 [/LIST]
 
@@ -37,8 +38,9 @@ EasyEcoKeeper fixes all of this without modifying EasyEco. It works through Easy
 [*]Make sure EasyEco is installed and world-economy is enabled.
 [*]Put EasyEcoKeeper-<version>.jar into the plugins folder.
 [*]Restart the server.
+[*]Optional: set [I]language: ru[/I] in config.yml for Russian and run /ek reload.
 [/LIST]
-No configuration is required: loading, saving and transfer routing work right away.
+Nothing else needs configuring: loading, saving and transfer routing work right away.
 
 [SIZE=5][B]⚙ Commands[/B][/SIZE]
 Main command [B]/ecokeeper[/B], alias [B]/ek[/B]. All commands work for offline players and from the console.
@@ -52,7 +54,7 @@ Main command [B]/ecokeeper[/B], alias [B]/ek[/B]. All commands work for offline 
 [*][B]/ek reset <map|all> <amount>[/B] — wipe: set the amount for every player on the map.
 [*][B]/ek confirm[/B] / [B]/ek cancel[/B] — confirm or cancel a wipe (30 seconds).
 [*][B]/ek startbalance <map> <amount|default>[/B] — starting balance for newcomers on a map.
-[*][B]/ek reload[/B] — reload config.yml.
+[*][B]/ek reload[/B] — reload config.yml and texts.
 [/LIST]
 
 [SIZE=5][B]★ Permissions[/B][/SIZE]
@@ -70,12 +72,13 @@ Regular players need no permissions.
 Only money is changed; other maps stay untouched. Optionally run [B]/ek startbalance survival 500[/B] for players who have not visited that map yet.
 
 [SIZE=5][B]⚙ Configuration[/B][/SIZE]
+Comments in config.yml are written in English and Russian.
 [LIST]
+[*][B]language[/B] — en (English) or ru (Russian).
 [*][B]starting-balance[/B] — per-map starting balance; maps not listed use EasyEco's value.
 [*][B]route-transfers-to-sender-map[/B] — turn transfer routing on or off.
 [*][B]transfer-match-window-ms[/B] — how close in time a withdrawal and a deposit must be to count as one transfer (default 2000).
 [*][B]group-names[/B] — map names shown to players.
-[*][B]messages.transfer-moved[/B] — the message about a moved transfer (%amount%, %map%).
 [/LIST]
 
 [SIZE=5][B]⚑ Notes[/B][/SIZE]
@@ -84,6 +87,8 @@ Only money is changed; other maps stay untouched. Optionally run [B]/ek startbal
 [*]Payments with no player sender (plugin rewards, console) stay where EasyEco put them and are logged; move them with /ek transfer.
 [*]EasyEco's own /pay already credits the sender's map and is left alone.
 [/LIST]
+
+[B]Source code and builds:[/B] [URL='https://github.com/mdreval/EasyEcoKeeper']GitHub[/URL]
 
 [I]EasyEcoKeeper is an unofficial add-on and is not affiliated with the author of EasyEco.[/I]
 © 2026 Igrobar. All rights reserved.

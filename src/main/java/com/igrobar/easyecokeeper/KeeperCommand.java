@@ -20,11 +20,11 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
 /**
- * /ecokeeper (алиас /ek) — команды администратора.
+ * /ecokeeper (алиас /ek) — команды администратора. Тексты — в lang/<язык>.yml.
+ * /ecokeeper (alias /ek) — admin commands. Texts live in lang/<language>.yml.
  */
 final class KeeperCommand implements CommandExecutor, TabCompleter {
     private static final String PERMISSION = "easyecokeeper.admin";
-    private static final String PREFIX = "&6[EasyEcoKeeper]&r ";
     private static final long CONFIRM_MILLIS = 30_000L;
     private static final List<String> SUBCOMMANDS = List.of(
             "help", "groups", "balance", "set", "give", "take", "transfer", "reset", "startbalance", "confirm", "cancel", "reload");
@@ -46,7 +46,7 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission(PERMISSION)) {
-            this.send(sender, "&cНет прав.");
+            this.send(sender, this.t("no-permission"));
             return true;
         }
         if (args.length == 0) {
@@ -56,17 +56,17 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
         String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
             case "groups", "maps" -> this.groups(sender);
-            case "balance", "bal" -> this.balance(sender, args);
+            case "balance", "bal" -> this.balance(sender, label, args);
             case "set", "give", "take" -> this.playerOperation(sender, label, sub, args);
             case "transfer", "move" -> this.transfer(sender, label, args);
             case "reset", "wipe" -> this.prepareReset(sender, label, args);
             case "confirm" -> this.confirm(sender);
             case "cancel" -> this.send(sender, this.pending.remove(this.key(sender)) != null
-                    ? "&7Вайп отменён." : "&7Нечего отменять.");
+                    ? this.t("wipe-cancelled") : this.t("nothing-to-cancel"));
             case "startbalance", "start" -> this.startBalance(sender, label, args);
             case "reload" -> {
                 this.plugin.reload();
-                this.send(sender, "&aКонфиг перезагружен.");
+                this.send(sender, this.t("config-reloaded"));
             }
             default -> this.help(sender, label);
         }
@@ -77,46 +77,39 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
 
     private void help(CommandSender sender, String label) {
         String c = "/" + label;
-        this.send(sender, "&eКоманды (карта = группа EasyEco, короткое имя или название мира):");
-        this.raw(sender, "&f" + c + " groups &7— список карт и стартовых балансов");
-        this.raw(sender, "&f" + c + " balance <игрок> &7— баланс игрока на всех картах");
-        this.raw(sender, "&f" + c + " set <игрок> <карта> <сумма> &7— установить баланс");
-        this.raw(sender, "&f" + c + " give <игрок> <карта> <сумма> &7— добавить");
-        this.raw(sender, "&f" + c + " take <игрок> <карта> <сумма> &7— снять");
-        this.raw(sender, "&f" + c + " transfer <игрок> <с карты> <на карту> <сумма|all> &7— перенести деньги игрока между картами");
-        this.raw(sender, "&f" + c + " reset <карта|all> <сумма> &7— вайп: всем на карте поставить сумму");
-        this.raw(sender, "&f" + c + " startbalance <карта> <сумма|default> &7— стартовый баланс для новых на карте");
-        this.raw(sender, "&f" + c + " confirm &7/ &f" + c + " cancel &7— подтвердить / отменить вайп");
-        this.raw(sender, "&f" + c + " reload &7— перезагрузить config.yml");
+        this.send(sender, this.t("help-header"));
+        for (String key : List.of("groups", "balance", "set", "give", "take", "transfer", "reset", "startbalance", "confirm", "reload")) {
+            this.raw(sender, this.t("help-" + key, "%cmd%", c));
+        }
     }
 
     private void groups(CommandSender sender) {
         BalanceService service = this.service();
         Map<String, List<String>> worlds = service.groupWorlds();
-        this.send(sender, "&eКарты (валюта: " + service.currency() + "):");
+        this.send(sender, this.t("groups-header", "%currency%", service.currency()));
         for (String group : service.groups()) {
             List<String> list = worlds.getOrDefault(group, List.of());
             String worldText = BalanceService.DEFAULT_GROUP.equals(group)
-                    ? "миры вне групп + деньги, полученные офлайн"
+                    ? this.t("groups-default-worlds")
                     : String.join(", ", list);
             Double override = this.plugin.startingBalanceOverride(group);
             String start = override == null
-                    ? service.format(service.startingBalance(group)) + " &8(из EasyEco)"
+                    ? this.t("groups-start-from-easyeco", "%amount%", service.format(service.startingBalance(group)))
                     : service.format(override);
-            this.raw(sender, "&f" + group + " &7[" + worldText + "] &7старт: &e" + start);
+            this.raw(sender, this.t("groups-line", "%map%", group, "%worlds%", worldText, "%start%", start));
         }
     }
 
     // ------------------------------------------------------------------ balance
 
-    private void balance(CommandSender sender, String[] args) {
+    private void balance(CommandSender sender, String label, String[] args) {
         if (args.length < 2) {
-            this.send(sender, "&cИспользование: /ek balance <игрок>");
+            this.send(sender, this.t("usage-balance", "%label%", label));
             return;
         }
         OfflinePlayer target = this.service().findPlayer(args[1]);
         if (target == null) {
-            this.send(sender, "&cИгрок " + args[1] + " не найден (он ни разу не заходил на сервер).");
+            this.send(sender, this.t("player-not-found", "%player%", args[1]));
             return;
         }
         UUID uuid = target.getUniqueId();
@@ -125,16 +118,16 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
             try {
                 this.service().prepareAllGroups(uuid);
             } catch (Throwable throwable) {
-                this.plugin.getLogger().log(Level.WARNING, "Не удалось загрузить балансы " + name, throwable);
+                this.plugin.getLogger().log(Level.WARNING, this.t("log-load-failed", "%player%", name), throwable);
             }
             this.sync(() -> {
                 BalanceService service = this.service();
                 Player online = target.getPlayer();
                 String currentGroup = online == null ? null : service.storage().getWorldGroup(online);
-                this.send(sender, "&eБаланс &f" + name + (online == null ? " &8(офлайн)" : "") + "&e:");
+                this.send(sender, this.t("balance-header", "%player%", name, "%offline%", online == null ? this.t("balance-offline") : ""));
                 for (String group : service.groups()) {
-                    String marker = group.equals(currentGroup) ? " &a← сейчас здесь" : "";
-                    this.raw(sender, "&f" + group + ": &e" + service.format(service.balance(uuid, group)) + marker);
+                    String marker = group.equals(currentGroup) ? this.t("balance-here") : "";
+                    this.raw(sender, this.t("balance-line", "%map%", group, "%amount%", service.format(service.balance(uuid, group)), "%here%", marker));
                 }
             });
         });
@@ -144,13 +137,13 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
 
     private void playerOperation(CommandSender sender, String label, String type, String[] args) {
         if (args.length < 4) {
-            this.send(sender, "&cИспользование: /" + label + " " + type + " <игрок> <карта> <сумма>");
+            this.send(sender, this.t("usage-player-operation", "%label%", label, "%type%", type));
             return;
         }
         BalanceService service = this.service();
         OfflinePlayer target = service.findPlayer(args[1]);
         if (target == null) {
-            this.send(sender, "&cИгрок " + args[1] + " не найден (он ни разу не заходил на сервер).");
+            this.send(sender, this.t("player-not-found", "%player%", args[1]));
             return;
         }
         String group = service.resolveGroup(args[2]);
@@ -170,12 +163,12 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
             try {
                 this.service().prepare(uuid, group);
             } catch (Throwable throwable) {
-                this.plugin.getLogger().log(Level.WARNING, "Не удалось загрузить баланс " + name, throwable);
+                this.plugin.getLogger().log(Level.WARNING, this.t("log-load-failed-map", "%player%", name, "%map%", group), throwable);
             }
             this.sync(() -> {
                 BalanceService current = this.service();
                 if (!BalanceService.DEFAULT_GROUP.equals(group) && !current.storage().isCached(uuid, group)) {
-                    this.send(sender, "&cНе удалось загрузить баланс " + name + " из базы EasyEco. Смотри консоль.");
+                    this.send(sender, this.t("load-failed", "%player%", name));
                     return;
                 }
                 try {
@@ -185,13 +178,13 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
                         case "give" -> current.change(uuid, group, old -> old + amount, "DEPOSIT", "Admin " + who + ": give (EasyEcoKeeper)");
                         default -> current.change(uuid, group, old -> {
                             if (old < amount && !current.economy().isAllowNegativeBalance()) {
-                                throw new IllegalArgumentException("У " + name + " на карте " + group + " только " + current.format(old) + ".");
+                                throw new IllegalArgumentException(this.t("not-enough", "%player%", name, "%map%", group, "%amount%", current.format(old)));
                             }
                             return old - amount;
                         }, "WITHDRAW", "Admin " + who + ": take (EasyEcoKeeper)");
                     };
-                    this.send(sender, "&a" + name + " &7на карте &f" + group + "&7: &e" + current.format(before)
-                            + " &7→ &e" + current.format(after));
+                    this.send(sender, this.t("balance-changed", "%player%", name, "%map%", group,
+                            "%before%", current.format(before), "%after%", current.format(after)));
                     this.plugin.audit(who + " " + type + " " + name + " " + group + " " + amount
                             + " (" + before + " -> " + after + ")");
                     this.async(this::flushQuietly);
@@ -206,13 +199,13 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
 
     private void transfer(CommandSender sender, String label, String[] args) {
         if (args.length < 5) {
-            this.send(sender, "&cИспользование: /" + label + " transfer <игрок> <с карты> <на карту> <сумма|all>");
+            this.send(sender, this.t("usage-transfer", "%label%", label));
             return;
         }
         BalanceService service = this.service();
         OfflinePlayer target = service.findPlayer(args[1]);
         if (target == null) {
-            this.send(sender, "&cИгрок " + args[1] + " не найден (он ни разу не заходил на сервер).");
+            this.send(sender, this.t("player-not-found", "%player%", args[1]));
             return;
         }
         String from = service.resolveGroup(args[2]);
@@ -222,7 +215,7 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (from.equals(to)) {
-            this.send(sender, "&cКарты совпадают.");
+            this.send(sender, this.t("same-maps"));
             return;
         }
         boolean all = args[4].equalsIgnoreCase("all");
@@ -239,18 +232,18 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
                 this.service().prepare(uuid, from);
                 this.service().prepare(uuid, to);
             } catch (Throwable throwable) {
-                this.plugin.getLogger().log(Level.WARNING, "Не удалось загрузить балансы " + name, throwable);
+                this.plugin.getLogger().log(Level.WARNING, this.t("log-load-failed", "%player%", name), throwable);
             }
             this.sync(() -> {
                 BalanceService current = this.service();
                 double available = current.balance(uuid, from);
                 double amount = all ? available : requested;
                 if (amount <= 0) {
-                    this.send(sender, "&cНа карте " + from + " у " + name + " нет денег.");
+                    this.send(sender, this.t("no-money", "%map%", from, "%player%", name));
                     return;
                 }
                 if (amount > available + 0.001) {
-                    this.send(sender, "&cУ " + name + " на карте " + from + " только " + current.format(available) + ".");
+                    this.send(sender, "&c" + this.t("not-enough", "%player%", name, "%map%", from, "%amount%", current.format(available)));
                     return;
                 }
                 String reason = "Admin " + who + ": transfer " + from + " -> " + to + " (EasyEcoKeeper)";
@@ -264,10 +257,10 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
                     current.change(uuid, to, old -> old + amount, "DEPOSIT", reason);
                 } catch (RuntimeException exception) {
                     current.change(uuid, from, old -> old + amount, "DEPOSIT", reason + " (revert)");
-                    this.send(sender, "&c" + exception.getMessage() + " Деньги остались на " + from + ".");
+                    this.send(sender, this.t("transfer-reverted", "%error%", exception.getMessage(), "%map%", from));
                     return;
                 }
-                this.send(sender, "&aПеренесено &e" + current.format(amount) + " &aу " + name + ": &f" + from + " &7→ &f" + to);
+                this.send(sender, this.t("transferred", "%amount%", current.format(amount), "%player%", name, "%from%", from, "%to%", to));
                 this.plugin.audit(who + " transfer " + name + " " + from + " -> " + to + " " + amount);
                 this.async(this::flushQuietly);
             });
@@ -278,7 +271,7 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
 
     private void prepareReset(CommandSender sender, String label, String[] args) {
         if (args.length < 3) {
-            this.send(sender, "&cИспользование: /" + label + " reset <карта|all> <сумма>");
+            this.send(sender, this.t("usage-reset", "%label%", label));
             return;
         }
         BalanceService service = this.service();
@@ -311,7 +304,7 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
                     inDatabase.put(group, this.service().playersInDatabase(group));
                 }
             } catch (Exception exception) {
-                this.sync(() -> this.send(sender, "&cОшибка чтения базы EasyEco: " + exception.getMessage()));
+                this.sync(() -> this.send(sender, this.t("db-read-error", "%error%", exception.getMessage())));
                 return;
             }
             this.sync(() -> {
@@ -319,12 +312,12 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
                 for (String group : groups) {
                     Set<UUID> targets = new LinkedHashSet<>(inDatabase.get(group));
                     targets.addAll(this.service().playersInCache(group));
-                    summary.append("\n&f").append(group).append("&7: игроков — &e").append(targets.size());
+                    summary.append("\n").append(this.t("reset-preview-line", "%map%", group, "%count%", targets.size()));
                 }
                 this.pending.put(this.key(sender), new PendingReset(groups, amount, System.currentTimeMillis() + CONFIRM_MILLIS));
-                this.send(sender, "&eВайп: всем игрокам будет поставлено &f" + this.service().format(amount) + "&e." + summary);
-                this.raw(sender, "&7Новички на этих картах получат стартовый баланс (см. /" + label + " groups).");
-                this.raw(sender, "&cПодтвердите в течение 30 секунд: &f/" + label + " confirm &7(или /" + label + " cancel)");
+                this.send(sender, this.t("reset-preview", "%amount%", this.service().format(amount)) + summary);
+                this.raw(sender, this.t("reset-newcomers", "%label%", label));
+                this.raw(sender, this.t("reset-confirm-hint", "%label%", label));
             });
         });
     }
@@ -332,12 +325,12 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
     private void confirm(CommandSender sender) {
         PendingReset reset = this.pending.remove(this.key(sender));
         if (reset == null || reset.expiresAt() < System.currentTimeMillis()) {
-            this.send(sender, "&cНет вайпа для подтверждения (или прошло больше 30 секунд). Запусти reset заново.");
+            this.send(sender, this.t("reset-nothing-to-confirm"));
             return;
         }
         String who = sender.getName();
         String reason = "Wipe by " + who + " (EasyEcoKeeper)";
-        this.send(sender, "&7Вайп запущен...");
+        this.send(sender, this.t("reset-started"));
 
         this.async(() -> {
             Map<String, Set<UUID>> inDatabase = new LinkedHashMap<>();
@@ -350,7 +343,7 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
                     inDatabase.put(group, players);
                 }
             } catch (Exception exception) {
-                this.sync(() -> this.send(sender, "&cОшибка чтения базы EasyEco, вайп не выполнен: " + exception.getMessage()));
+                this.sync(() -> this.send(sender, this.t("reset-db-error", "%error%", exception.getMessage())));
                 return;
             }
             this.sync(() -> {
@@ -366,15 +359,15 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
                             service.change(uuid, group, old -> reset.amount(), "SET", reason);
                             count++;
                         } catch (RuntimeException exception) {
-                            this.plugin.getLogger().log(Level.WARNING, "Вайп: не удалось изменить баланс "
-                                    + BalanceService.name(uuid) + " на " + group, exception);
+                            this.plugin.getLogger().log(Level.WARNING, this.t("log-reset-failed",
+                                    "%player%", BalanceService.name(uuid), "%map%", group), exception);
                         }
                     }
                     total += count;
                     report.add(group + "=" + count);
                 }
-                this.send(sender, "&aГотово: баланс " + service.format(reset.amount()) + " поставлен " + total
-                        + " игрокам &7(" + String.join(", ", report) + ")");
+                this.send(sender, this.t("reset-done", "%amount%", service.format(reset.amount()), "%count%", total,
+                        "%report%", String.join(", ", report)));
                 this.plugin.audit(who + " reset " + String.join(",", reset.groups()) + " to " + reset.amount()
                         + " — " + String.join(", ", report));
                 this.async(this::flushQuietly);
@@ -386,7 +379,7 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
 
     private void startBalance(CommandSender sender, String label, String[] args) {
         if (args.length < 3) {
-            this.send(sender, "&cИспользование: /" + label + " startbalance <карта> <сумма|default>");
+            this.send(sender, this.t("usage-startbalance", "%label%", label));
             return;
         }
         BalanceService service = this.service();
@@ -397,8 +390,7 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
         }
         if (args[2].equalsIgnoreCase("default")) {
             this.plugin.setStartingOverride(group, null);
-            this.send(sender, "&aСтартовый баланс на " + group + " снова берётся из EasyEco: &e"
-                    + service.format(service.startingBalance(group)));
+            this.send(sender, this.t("startbalance-default", "%map%", group, "%amount%", service.format(service.startingBalance(group))));
             this.plugin.audit(sender.getName() + " startbalance " + group + " default");
             return;
         }
@@ -413,8 +405,7 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
             return;
         }
         this.plugin.setStartingOverride(group, amount);
-        this.send(sender, "&aНовые игроки на карте " + group + " получат &e" + service.format(amount)
-                + "&a. Тем, у кого баланс уже есть, он не меняется.");
+        this.send(sender, this.t("startbalance-set", "%map%", group, "%amount%", service.format(amount)));
         this.plugin.audit(sender.getName() + " startbalance " + group + " " + amount);
     }
 
@@ -468,20 +459,20 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
             }
             return BalanceService.round(value);
         } catch (NumberFormatException exception) {
-            this.send(sender, "&cНеверная сумма: " + text);
+            this.send(sender, this.t("invalid-amount", "%input%", text));
             return null;
         }
     }
 
     private void unknownGroup(CommandSender sender, String input) {
-        this.send(sender, "&cКарта «" + input + "» не найдена. Доступные: &f" + String.join(", ", this.service().groups()));
+        this.send(sender, this.t("unknown-map", "%input%", input, "%maps%", String.join(", ", this.service().groups())));
     }
 
     private void flushQuietly() {
         try {
             this.service().flush();
         } catch (Throwable throwable) {
-            this.plugin.getLogger().log(Level.WARNING, "Не удалось сразу сохранить балансы (EasyEco сохранит их сам)", throwable);
+            this.plugin.getLogger().log(Level.WARNING, this.t("log-flush-failed"), throwable);
         }
     }
 
@@ -499,8 +490,12 @@ final class KeeperCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private String t(String key, Object... placeholders) {
+        return this.plugin.messages().get(key, placeholders);
+    }
+
     private void send(CommandSender sender, String message) {
-        this.raw(sender, PREFIX + message);
+        this.raw(sender, this.t("prefix") + message);
     }
 
     private void raw(CommandSender sender, String message) {

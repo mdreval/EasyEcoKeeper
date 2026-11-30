@@ -1,0 +1,93 @@
+# EasyEcoKeeper — English texts / английские тексты
+#
+# Used when config.yml has language: en
+# Используется, когда в config.yml стоит language: en
+#
+# You can change any text. After editing: /ek reload
+# Можно менять любой текст. После правки: /ek reload
+# Colors: &a, &c, &e, &f, &7 ... Values in %...% are filled in by the plugin, do not translate them.
+# Цвета: &a, &c, &e, &f, &7 ... Значения в %...% подставляет плагин, их не переводите.
+# If a key is removed, the default text is used.
+# Если ключ удалить, будет использован текст по умолчанию.
+
+prefix: "&6[EasyEcoKeeper]&r "
+
+# --- Players / Игрокам ---
+transfer-moved: "&6[Economy] &7Transfer of &e%amount% &7was credited to &f%map% &7— the map it was sent from."
+
+# --- Commands / Команды ---
+no-permission: "&cYou don't have permission."
+config-reloaded: "&aConfig reloaded."
+help-header: "&eCommands (map = EasyEco group, short name or world name):"
+help-groups: "&f%cmd% groups &7— maps and starting balances"
+help-balance: "&f%cmd% balance <player> &7— player's balance on every map"
+help-set: "&f%cmd% set <player> <map> <amount> &7— set the balance"
+help-give: "&f%cmd% give <player> <map> <amount> &7— add money"
+help-take: "&f%cmd% take <player> <map> <amount> &7— take money"
+help-transfer: "&f%cmd% transfer <player> <from map> <to map> <amount|all> &7— move a player's money between maps"
+help-reset: "&f%cmd% reset <map|all> <amount> &7— wipe: set the amount for everyone on the map"
+help-startbalance: "&f%cmd% startbalance <map> <amount|default> &7— starting balance for newcomers on a map"
+help-confirm: "&f%cmd% confirm &7/ &f%cmd% cancel &7— confirm / cancel a wipe"
+help-reload: "&f%cmd% reload &7— reload config.yml and texts"
+groups-header: "&eMaps (currency: %currency%):"
+groups-default-worlds: "worlds outside groups + money received offline"
+groups-start-from-easyeco: "%amount% &8(from EasyEco)"
+groups-line: "&f%map% &7[%worlds%] &7start: &e%start%"
+usage-balance: "&cUsage: /%label% balance <player>"
+usage-player-operation: "&cUsage: /%label% %type% <player> <map> <amount>"
+usage-transfer: "&cUsage: /%label% transfer <player> <from map> <to map> <amount|all>"
+usage-reset: "&cUsage: /%label% reset <map|all> <amount>"
+usage-startbalance: "&cUsage: /%label% startbalance <map> <amount|default>"
+player-not-found: "&cPlayer %player% not found (they have never joined the server)."
+unknown-map: "&cMap '%input%' not found. Available: &f%maps%"
+invalid-amount: "&cInvalid amount: %input%"
+balance-header: "&eBalance of &f%player%%offline%&e:"
+balance-offline: " &8(offline)"
+balance-here: " &a← here now"
+balance-line: "&f%map%: &e%amount%%here%"
+load-failed: "&cCould not load %player%'s balance from the EasyEco database. Check the console."
+not-enough: "%player% has only %amount% on %map%."
+balance-changed: "&a%player% &7on &f%map%&7: &e%before% &7→ &e%after%"
+same-maps: "&cThe maps are the same."
+no-money: "&c%player% has no money on %map%."
+transfer-reverted: "&c%error% The money stayed on %map%."
+transferred: "&aMoved &e%amount% &afor %player%: &f%from% &7→ &f%to%"
+reset-preview: "&eWipe: every player will be set to &f%amount%&e."
+reset-preview-line: "&f%map%&7: players — &e%count%"
+reset-newcomers: "&7Newcomers on these maps will get the starting balance (see /%label% groups)."
+reset-confirm-hint: "&cConfirm within 30 seconds: &f/%label% confirm &7(or /%label% cancel)"
+reset-nothing-to-confirm: "&cNo wipe to confirm (or more than 30 seconds have passed). Run reset again."
+reset-started: "&7Wipe started..."
+reset-done: "&aDone: balance set to %amount% for %count% players &7(%report%)"
+reset-db-error: "&cCould not read the EasyEco database, wipe not done: %error%"
+wipe-cancelled: "&7Wipe cancelled."
+nothing-to-cancel: "&7Nothing to cancel."
+db-read-error: "&cCould not read the EasyEco database: %error%"
+startbalance-default: "&aStarting balance on %map% comes from EasyEco again: &e%amount%"
+startbalance-set: "&aNew players on %map% will get &e%amount%&a. Existing balances are not changed."
+
+# --- Balance change errors / Ошибки изменения баланса ---
+error-invalid-amount: "Invalid amount."
+error-below-min: "The balance cannot be less than %amount%."
+error-above-max: "The balance cannot be more than %amount%."
+error-database-read: "Could not read the EasyEco database: %error%"
+error-database-write: "Could not write to the EasyEco database: %error%"
+error-money-gone: "the money is no longer on %map%"
+
+# --- Console and admin-actions.log / Консоль и admin-actions.log ---
+log-enabled: "EasyEcoKeeper %version% enabled. Maps: %maps%"
+log-easyeco-missing: "EasyEco is missing or disabled — disabling EasyEcoKeeper."
+log-easyeco-version: "EasyEcoKeeper is tested with EasyEco 1.6.2, you have %version%. If something is wrong, check compatibility."
+log-world-economy-off: "world-economy is disabled in EasyEco: there are no per-map balances. Commands work with the default group."
+log-saved-on-shutdown: "All unsaved EasyEco balances were written to the database."
+log-save-failed-on-shutdown: "Could not save EasyEco balances on shutdown"
+log-load-failed: "Could not load balances of player %player%"
+log-load-failed-map: "Could not load %player%'s balance on map %map%"
+log-flush-failed: "Could not save balances right away (EasyEco will save them itself)"
+log-reset-failed: "Wipe: could not change %player%'s balance on map %map%"
+log-transfer-failed: "Could not move a transfer for %player%"
+log-audit-write-failed: "Could not write admin-actions.log: %error%"
+audit-transfer-unmatched: "Transfer of %amount% for %player% (offline) stayed in default: the sender's map could not be found"
+audit-transfer-moved: "Transfer of %amount% for %player%: %from% -> %to%"
+audit-transfer-withdraw-failed: "Could not move a transfer of %amount% for %player%: %error%"
+audit-transfer-credit-failed: "Could not credit a transfer of %amount% to %player% on %to%, the money was returned to %from%: %error%"

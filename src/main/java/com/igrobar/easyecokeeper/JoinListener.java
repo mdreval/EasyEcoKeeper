@@ -25,7 +25,8 @@ final class JoinListener implements Listener {
         try {
             this.plugin.service().prepareAllGroups(event.getUniqueId());
         } catch (Throwable throwable) {
-            this.plugin.getLogger().log(Level.SEVERE, "Не удалось загрузить балансы игрока " + event.getName(), throwable);
+            this.plugin.getLogger().log(Level.SEVERE,
+                    this.plugin.messages().get("log-load-failed", "%player%", event.getName()), throwable);
         }
     }
 
@@ -42,8 +43,8 @@ final class JoinListener implements Listener {
                 try {
                     service.prepare(uuid, group);
                 } catch (Throwable throwable) {
-                    this.plugin.getLogger().log(Level.SEVERE, "Не удалось загрузить баланс " + event.getPlayer().getName()
-                            + " на карте " + group, throwable);
+                    this.plugin.getLogger().log(Level.SEVERE, this.plugin.messages().get("log-load-failed-map",
+                            "%player%", event.getPlayer().getName(), "%map%", group), throwable);
                 }
             }
         }

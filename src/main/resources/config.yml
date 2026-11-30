@@ -7,14 +7,34 @@
 #  - переводы через Vault (рынок, магазины) зачисляет на карту отправителя (см. ниже);
 #  - даёт команды /ek (вайп карты, изменение баланса игрока на карте и т.д.).
 #
+# What the plugin does:
+#  - when a player joins, loads their balances on ALL maps (EasyEco groups), not only "default",
+#    so players no longer get the starting balance again after a restart;
+#  - saves all unsaved balances right away when the server stops;
+#  - credits Vault transfers (markets, shops) to the sender's map (see below);
+#  - adds /ek commands (map wipe, editing a player's balance on a map, etc.).
+#
 # Карта = группа миров из plugins/EasyEco/config.yml (economy -> world-economy -> groups).
+# A map = a world group from plugins/EasyEco/config.yml (economy -> world-economy -> groups).
+
+# Язык сообщений: en — английский, ru — русский.
+# Тексты лежат в plugins/EasyEcoKeeper/lang/en.yml и lang/ru.yml, их можно менять. После правки: /ek reload
+#
+# Message language: en — English, ru — Russian.
+# Texts are in plugins/EasyEcoKeeper/lang/en.yml and lang/ru.yml, you can edit them. After editing: /ek reload
+language: en
 
 # Стартовый баланс для игроков, у которых ЕЩЁ НЕТ денег на этой карте.
 # Если карта здесь не указана, используется economy.starting-balance из конфига EasyEco.
 # Можно менять командой: /ek startbalance <карта> <сумма|default>
-# Пример:
+#
+# Starting balance for players who have NO money on this map YET.
+# Maps not listed here use economy.starting-balance from the EasyEco config.
+# Can be changed with: /ek startbalance <map> <amount|default>
+#
+# Пример / Example:
 # starting-balance:
-#   virus_group: 1000
+#   survival_group: 1000
 #   hub_group: 0
 starting-balance: {}
 
@@ -24,21 +44,27 @@ starting-balance: {}
 # Собственная команда EasyEco /pay и так зачисляет на карту отправителя.
 # Если отправителя определить нельзя (награда от плагина, выдача из консоли) — деньги остаются там,
 # куда их положил EasyEco, а в admin-actions.log пишется запись. Перенести вручную: /ek transfer
+#
+# Money sent through Vault (markets, shops, other plugins' /pay) is credited to the recipient
+# on the map where the SENDER was at that moment — even if the recipient is on another map
+# or offline (otherwise EasyEco puts an offline player's money into the default group, where it cannot be spent).
+# EasyEco's own /pay already credits the sender's map.
+# If the sender cannot be found (plugin rewards, console), the money stays where EasyEco put it
+# and a line is written to admin-actions.log. Move it manually: /ek transfer
 route-transfers-to-sender-map: true
 
 # Сколько миллисекунд может пройти между списанием у отправителя и зачислением получателю,
 # чтобы считать это одним переводом. Обычно это происходит одновременно.
+#
+# How many milliseconds may pass between the sender's withdrawal and the recipient's deposit
+# for them to count as one transfer. Usually both happen at the same moment.
 transfer-match-window-ms: 2000
 
 # Названия карт в сообщениях игрокам. Если карта не указана — пишется имя группы.
-group-names:
-  virus_group: "Вирус"
-  anarchy_group: "Анархия"
-  old_group: "Старый мир"
-  partygames_group: "Мини-игры"
-  hub_group: "Хаб"
-  survival_group: "Выживание"
-
-messages:
-  # %amount% — сумма, %map% — название карты
-  transfer-moved: "&6[Экономика] &7Перевод &e%amount% &7зачислен на карту &f%map% &7— туда, откуда его отправили."
+# Map names shown to players. Maps not listed here are shown by their group name.
+#
+# Пример / Example:
+# group-names:
+#   survival_group: "Выживание"
+#   anarchy_group: "Anarchy"
+group-names: {}

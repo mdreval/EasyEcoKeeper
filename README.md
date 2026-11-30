@@ -25,11 +25,14 @@ EasyEcoKeeper чинит хранение денег в EasyEco, когда у �
 - **EasyEco 1.6.2** с `economy.world-economy.enabled: true`.
 - Vault или VaultUnlocked — как обычно для EasyEco (через них работают рынки и магазины).
 
+Языки: **русский и английский** — выбирается в `config.yml` (`language: ru` или `language: en`).
+
 ### Установка
 1. Убедитесь, что EasyEco установлен и работает.
 2. Положите `EasyEcoKeeper-<версия>.jar` в папку `plugins`.
-3. Перезапустите сервер. Появится `plugins/EasyEcoKeeper/config.yml`.
-4. Настраивать ничего не обязательно: загрузка балансов, сохранение и переводы работают сразу.
+3. Перезапустите сервер. Появятся `plugins/EasyEcoKeeper/config.yml` и папка `lang` с текстами.
+4. Для русского языка поставьте в `config.yml` `language: ru` и выполните `/ek reload`.
+5. Больше настраивать ничего не обязательно: загрузка балансов, сохранение и переводы работают сразу.
 
 ### Карты (группы миров)
 «Карта» — это группа миров из конфига EasyEco: `plugins/EasyEco/config.yml` → `economy` → `world-economy` → `groups`. У всех миров одной группы общий баланс, у разных групп — разные.
@@ -72,7 +75,7 @@ EasyEcoKeeper чинит хранение денег в EasyEco, когда у �
 | `/ek reset <карта\|all> <сумма>` | Вайп: всем игрокам с балансом на карте поставить эту сумму |
 | `/ek confirm` / `/ek cancel` | Подтвердить или отменить вайп (30 секунд) |
 | `/ek startbalance <карта> <сумма\|default>` | Стартовый баланс для новичков на карте (`default` — вернуть значение из EasyEco) |
-| `/ek reload` | Перезагрузить `config.yml` |
+| `/ek reload` | Перезагрузить `config.yml` и тексты |
 
 Все команды работают и для игроков не в сети.
 
@@ -96,11 +99,19 @@ EasyEcoKeeper чинит хранение денег в EasyEco, когда у �
 ### config.yml
 | Параметр | Описание |
 | :--- | :--- |
+| `language` | Язык сообщений: `ru` — русский, `en` — английский |
 | `starting-balance` | Стартовый баланс по картам (`anarchy_group: 1000`). Если карта не указана, берётся `starting-balance` из EasyEco |
 | `route-transfers-to-sender-map` | Зачислять Vault-переводы на карту отправителя (`true`/`false`) |
 | `transfer-match-window-ms` | Сколько мс может пройти между списанием и зачислением, чтобы считать их одним переводом (по умолчанию 2000) |
 | `group-names` | Названия карт в сообщениях игрокам (`anarchy_group: "Анархия"`); если не указано, пишется имя группы |
-| `messages.transfer-moved` | Текст сообщения о переносе перевода (`%amount%`, `%map%`) |
+
+Комментарии в `config.yml` написаны на двух языках: сначала по-русски, затем по-английски.
+
+### Языки и тексты
+Все сообщения плагина есть на русском и английском: ответы команд, сообщение игроку о переводе, записи в консоли и `admin-actions.log`.
+- Язык выбирается в `config.yml`: `language: ru` или `language: en`. Новый конфиг создаётся с `en`.
+- Тексты лежат в `plugins/EasyEcoKeeper/lang/ru.yml` и `lang/en.yml`. Любую строку можно изменить, затем `/ek reload`. Цвета — коды `&`, значения в `%...%` подставляет плагин.
+- Если строку удалить из файла, будет использован текст по умолчанию. При обновлении плагина новые строки тоже берутся по умолчанию, файлы перезаписывать не нужно.
 
 ### Журнал
 Все действия администраторов и переносы переводов пишутся в `plugins/EasyEcoKeeper/admin-actions.log`, а изменения балансов — ещё и в историю EasyEco (`/eco history <игрок>`).
@@ -138,11 +149,14 @@ EasyEcoKeeper fixes how EasyEco stores money when every server map has its own b
 - **EasyEco 1.6.2** with `economy.world-economy.enabled: true`.
 - Vault or VaultUnlocked, as usual for EasyEco (markets and shops use it).
 
+Languages: **English and Russian** — selected in `config.yml` (`language: en` or `language: ru`).
+
 ### Installation
 1. Make sure EasyEco is installed and working.
 2. Put `EasyEcoKeeper-<version>.jar` into the `plugins` folder.
-3. Restart the server. `plugins/EasyEcoKeeper/config.yml` will be created.
-4. No configuration is required: balance loading, saving and transfers work right away.
+3. Restart the server. `plugins/EasyEcoKeeper/config.yml` and a `lang` folder with texts will be created.
+4. For Russian, set `language: ru` in `config.yml` and run `/ek reload`.
+5. Nothing else needs configuring: balance loading, saving and transfers work right away.
 
 ### Maps (world groups)
 A "map" is a world group from EasyEco's config: `plugins/EasyEco/config.yml` → `economy` → `world-economy` → `groups`. All worlds of one group share a balance; different groups have different balances.
@@ -175,7 +189,7 @@ Main command `/ecokeeper`, alias `/ek`. In the console, omit the `/`.
 | `/ek reset <map\|all> <amount>` | Wipe: set this amount for every player with a balance on the map |
 | `/ek confirm` / `/ek cancel` | Confirm or cancel a wipe (30 seconds) |
 | `/ek startbalance <map> <amount\|default>` | Starting balance for newcomers on a map (`default` restores EasyEco's value) |
-| `/ek reload` | Reload `config.yml` |
+| `/ek reload` | Reload `config.yml` and texts |
 
 All commands also work for offline players.
 
@@ -199,11 +213,19 @@ Other maps are not affected. `/ek reset all <amount>` sets the amount on every m
 ### config.yml
 | Option | Description |
 | :--- | :--- |
+| `language` | Message language: `en` — English, `ru` — Russian |
 | `starting-balance` | Per-map starting balance (`anarchy_group: 1000`). Maps not listed use EasyEco's `starting-balance` |
 | `route-transfers-to-sender-map` | Credit Vault transfers to the sender's map (`true`/`false`) |
 | `transfer-match-window-ms` | How many ms may pass between withdrawal and deposit to count as one transfer (default 2000) |
 | `group-names` | Map names shown to players (`anarchy_group: "Anarchy"`); group name is used if missing |
-| `messages.transfer-moved` | Message about a moved transfer (`%amount%`, `%map%`) |
+
+The comments in `config.yml` are written in both languages: Russian first, then English.
+
+### Languages and texts
+Every plugin message exists in English and Russian: command replies, the player message about a moved transfer, console lines and `admin-actions.log`.
+- Pick the language in `config.yml`: `language: en` or `language: ru`. A new config is created with `en`.
+- Texts are in `plugins/EasyEcoKeeper/lang/en.yml` and `lang/ru.yml`. Change any line, then run `/ek reload`. Colors use `&` codes; values in `%...%` are filled in by the plugin.
+- A line removed from the file falls back to the default text. When the plugin is updated, new lines use their defaults too, so the files never need to be replaced.
 
 ### Log
 All admin actions and moved transfers are written to `plugins/EasyEcoKeeper/admin-actions.log`; balance changes also go to EasyEco's history (`/eco history <player>`).

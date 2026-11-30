@@ -190,14 +190,14 @@ final class BalanceService {
         try {
             oldValue = database.loadBalances(uuid, group).getOrDefault(currency, this.startingBalance(group));
         } catch (Exception exception) {
-            throw new IllegalStateException("Ошибка чтения базы EasyEco: " + exception.getMessage(), exception);
+            throw new IllegalStateException(this.plugin.messages().get("error-database-read", "%error%", exception.getMessage()), exception);
         }
         double newValue = round(operation.applyAsDouble(oldValue));
         this.checkLimits(newValue);
         try {
             database.saveBalance(uuid, group, currency, newValue);
         } catch (Exception exception) {
-            throw new IllegalStateException("Ошибка записи в базу EasyEco: " + exception.getMessage(), exception);
+            throw new IllegalStateException(this.plugin.messages().get("error-database-write", "%error%", exception.getMessage()), exception);
         }
         this.storage().invalidateOfflineCache(uuid, group);
         this.economy().logEvent(uuid, group, currency, historyType,
@@ -208,13 +208,13 @@ final class BalanceService {
     void checkLimits(double value) {
         EasyEconomy economy = this.economy();
         if (Double.isNaN(value) || Double.isInfinite(value)) {
-            throw new IllegalArgumentException("Неверная сумма.");
+            throw new IllegalArgumentException(this.plugin.messages().get("error-invalid-amount"));
         }
         if (value < economy.getMinBalance() && !economy.isAllowNegativeBalance()) {
-            throw new IllegalArgumentException("Баланс не может быть меньше " + this.format(economy.getMinBalance()) + ".");
+            throw new IllegalArgumentException(this.plugin.messages().get("error-below-min", "%amount%", this.format(economy.getMinBalance())));
         }
         if (economy.getMaxBalance() > 0 && value > economy.getMaxBalance()) {
-            throw new IllegalArgumentException("Баланс не может быть больше " + this.format(economy.getMaxBalance()) + ".");
+            throw new IllegalArgumentException(this.plugin.messages().get("error-above-max", "%amount%", this.format(economy.getMaxBalance())));
         }
     }
 

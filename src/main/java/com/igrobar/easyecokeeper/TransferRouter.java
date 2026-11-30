@@ -129,8 +129,8 @@ final class TransferRouter implements Listener {
             Withdrawal source = match(this.withdrawals, deposit, this.plugin.transferWindowMillis());
             if (source == null) {
                 if (!deposit.online()) {
-                    this.plugin.audit("Перевод " + deposit.amount() + " для " + BalanceService.name(deposit.recipient())
-                            + " (не в сети) остался в default: не удалось определить карту отправителя");
+                    this.plugin.audit(this.msg("audit-transfer-unmatched", "%amount%", deposit.amount(),
+                            "%player%", BalanceService.name(deposit.recipient())));
                 }
                 continue;
             }
@@ -145,8 +145,8 @@ final class TransferRouter implements Listener {
                     this.moveOffline(deposit, source.group);
                 }
             } catch (RuntimeException exception) {
-                this.plugin.getLogger().log(Level.WARNING, "Не удалось перенести перевод для "
-                        + BalanceService.name(deposit.recipient()), exception);
+                this.plugin.getLogger().log(Level.WARNING, this.msg("log-transfer-failed",
+                        "%player%", BalanceService.name(deposit.recipient())), exception);
             }
         }
     }
@@ -178,29 +178,30 @@ final class TransferRouter implements Listener {
         try {
             service.change(uuid, deposit.group(), old -> {
                 if (old + 0.001 < amount) {
-                    throw new IllegalArgumentException("на карте " + deposit.group() + " уже нет этих денег");
+                    throw new IllegalArgumentException(this.msg("error-money-gone", "%map%", deposit.group()));
                 }
                 return old - amount;
             }, "WITHDRAW", MARK + ": transfer moved to " + target);
         } catch (RuntimeException exception) {
-            this.plugin.audit("Не удалось перенести перевод " + amount + " у " + BalanceService.name(uuid) + ": " + exception.getMessage());
+            this.plugin.audit(this.msg("audit-transfer-withdraw-failed", "%amount%", amount,
+                    "%player%", BalanceService.name(uuid), "%error%", exception.getMessage()));
             return;
         }
         try {
             service.change(uuid, target, old -> old + amount, "DEPOSIT", MARK + ": transfer sent on " + target);
         } catch (RuntimeException exception) {
             service.change(uuid, deposit.group(), old -> old + amount, "DEPOSIT", MARK + ": revert");
-            this.plugin.audit("Не удалось зачислить перевод " + amount + " " + BalanceService.name(uuid) + " на " + target
-                    + ", деньги возвращены на " + deposit.group() + ": " + exception.getMessage());
+            this.plugin.audit(this.msg("audit-transfer-credit-failed", "%amount%", amount, "%player%", BalanceService.name(uuid),
+                    "%to%", target, "%from%", deposit.group(), "%error%", exception.getMessage()));
             return;
         }
         Player player = Bukkit.getPlayer(uuid);
         if (player != null) {
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&', this.plugin.transferMessage()
-                    .replace("%amount%", service.format(amount))
-                    .replace("%map%", this.plugin.displayName(target))));
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', this.msg("transfer-moved",
+                    "%amount%", service.format(amount), "%map%", this.plugin.displayName(target))));
         }
-        this.plugin.audit("Перевод " + amount + " для " + BalanceService.name(uuid) + ": " + deposit.group() + " -> " + target);
+        this.plugin.audit(this.msg("audit-transfer-moved", "%amount%", amount, "%player%", BalanceService.name(uuid),
+                "%from%", deposit.group(), "%to%", target));
         Bukkit.getScheduler().runTaskAsynchronously(this.plugin, this::flushQuietly);
     }
 
@@ -213,14 +214,15 @@ final class TransferRouter implements Listener {
             EconomyResult result = service.economy().withdraw(uuid, BalanceService.DEFAULT_GROUP, service.currency(), amount,
                     MARK + ": transfer moved to " + target);
             if (result == null || !result.isSuccess()) {
-                this.plugin.audit("Не удалось снять перевод " + amount + " из default у " + BalanceService.name(uuid)
-                        + (result == null ? "" : ": " + result.getErrorMessage()));
+                this.plugin.audit(this.msg("audit-transfer-withdraw-failed", "%amount%", amount, "%player%", BalanceService.name(uuid),
+                        "%error%", result == null ? "default" : result.getErrorMessage()));
                 return;
             }
             try {
                 service.prepare(uuid, target);
             } catch (Throwable throwable) {
-                this.plugin.getLogger().log(Level.WARNING, "Не удалось загрузить баланс " + uuid + " на " + target, throwable);
+                this.plugin.getLogger().log(Level.WARNING, this.msg("log-load-failed-map", "%player%", BalanceService.name(uuid),
+                        "%map%", target), throwable);
             }
             Bukkit.getScheduler().runTask(this.plugin, () -> {
                 try {
@@ -229,11 +231,12 @@ final class TransferRouter implements Listener {
                     // зачислить не получилось — возвращаем деньги туда, откуда сняли
                     Bukkit.getScheduler().runTaskAsynchronously(this.plugin, () -> service.economy().deposit(uuid,
                             BalanceService.DEFAULT_GROUP, service.currency(), amount, MARK + ": refund"));
-                    this.plugin.audit("Не удалось зачислить перевод " + amount + " " + BalanceService.name(uuid) + " на " + target
-                            + ", деньги возвращены в default: " + exception.getMessage());
+                    this.plugin.audit(this.msg("audit-transfer-credit-failed", "%amount%", amount, "%player%", BalanceService.name(uuid),
+                            "%to%", target, "%from%", BalanceService.DEFAULT_GROUP, "%error%", exception.getMessage()));
                     return;
                 }
-                this.plugin.audit("Перевод " + amount + " для " + BalanceService.name(uuid) + " (не в сети): default -> " + target);
+                this.plugin.audit(this.msg("audit-transfer-moved", "%amount%", amount, "%player%", BalanceService.name(uuid),
+                        "%from%", BalanceService.DEFAULT_GROUP, "%to%", target));
                 Bukkit.getScheduler().runTaskAsynchronously(this.plugin, this::flushQuietly);
             });
         });
@@ -247,6 +250,10 @@ final class TransferRouter implements Listener {
                 iterator.remove();
             }
         }
+    }
+
+    private String msg(String key, Object... placeholders) {
+        return this.plugin.messages().get(key, placeholders);
     }
 
     private void flushQuietly() {

@@ -1,0 +1,93 @@
+# EasyEcoKeeper — русские тексты / Russian texts
+#
+# Используется, когда в config.yml стоит language: ru
+# Used when config.yml has language: ru
+#
+# Можно менять любой текст. После правки: /ek reload
+# You can change any text. After editing: /ek reload
+# Цвета: &a, &c, &e, &f, &7 ... Значения в %...% подставляет плагин, их не переводите.
+# Colors: &a, &c, &e, &f, &7 ... Values in %...% are filled in by the plugin, do not translate them.
+# Если ключ удалить, будет использован текст по умолчанию.
+# If a key is removed, the default text is used.
+
+prefix: "&6[EasyEcoKeeper]&r "
+
+# --- Игрокам / Players ---
+transfer-moved: "&6[Экономика] &7Перевод &e%amount% &7зачислен на карту &f%map% &7— туда, откуда его отправили."
+
+# --- Команды / Commands ---
+no-permission: "&cНет прав."
+config-reloaded: "&aКонфиг перезагружен."
+help-header: "&eКоманды (карта = группа EasyEco, короткое имя или название мира):"
+help-groups: "&f%cmd% groups &7— список карт и стартовых балансов"
+help-balance: "&f%cmd% balance <игрок> &7— баланс игрока на всех картах"
+help-set: "&f%cmd% set <игрок> <карта> <сумма> &7— установить баланс"
+help-give: "&f%cmd% give <игрок> <карта> <сумма> &7— добавить"
+help-take: "&f%cmd% take <игрок> <карта> <сумма> &7— снять"
+help-transfer: "&f%cmd% transfer <игрок> <с карты> <на карту> <сумма|all> &7— перенести деньги игрока между картами"
+help-reset: "&f%cmd% reset <карта|all> <сумма> &7— вайп: всем на карте поставить сумму"
+help-startbalance: "&f%cmd% startbalance <карта> <сумма|default> &7— стартовый баланс для новых на карте"
+help-confirm: "&f%cmd% confirm &7/ &f%cmd% cancel &7— подтвердить / отменить вайп"
+help-reload: "&f%cmd% reload &7— перезагрузить config.yml и тексты"
+groups-header: "&eКарты (валюта: %currency%):"
+groups-default-worlds: "миры вне групп + деньги, полученные офлайн"
+groups-start-from-easyeco: "%amount% &8(из EasyEco)"
+groups-line: "&f%map% &7[%worlds%] &7старт: &e%start%"
+usage-balance: "&cИспользование: /%label% balance <игрок>"
+usage-player-operation: "&cИспользование: /%label% %type% <игрок> <карта> <сумма>"
+usage-transfer: "&cИспользование: /%label% transfer <игрок> <с карты> <на карту> <сумма|all>"
+usage-reset: "&cИспользование: /%label% reset <карта|all> <сумма>"
+usage-startbalance: "&cИспользование: /%label% startbalance <карта> <сумма|default>"
+player-not-found: "&cИгрок %player% не найден (он ни разу не заходил на сервер)."
+unknown-map: "&cКарта «%input%» не найдена. Доступные: &f%maps%"
+invalid-amount: "&cНеверная сумма: %input%"
+balance-header: "&eБаланс &f%player%%offline%&e:"
+balance-offline: " &8(офлайн)"
+balance-here: " &a← сейчас здесь"
+balance-line: "&f%map%: &e%amount%%here%"
+load-failed: "&cНе удалось загрузить баланс %player% из базы EasyEco. Смотри консоль."
+not-enough: "У %player% на карте %map% только %amount%."
+balance-changed: "&a%player% &7на карте &f%map%&7: &e%before% &7→ &e%after%"
+same-maps: "&cКарты совпадают."
+no-money: "&cНа карте %map% у %player% нет денег."
+transfer-reverted: "&c%error% Деньги остались на %map%."
+transferred: "&aПеренесено &e%amount% &aу %player%: &f%from% &7→ &f%to%"
+reset-preview: "&eВайп: всем игрокам будет поставлено &f%amount%&e."
+reset-preview-line: "&f%map%&7: игроков — &e%count%"
+reset-newcomers: "&7Новички на этих картах получат стартовый баланс (см. /%label% groups)."
+reset-confirm-hint: "&cПодтвердите в течение 30 секунд: &f/%label% confirm &7(или /%label% cancel)"
+reset-nothing-to-confirm: "&cНет вайпа для подтверждения (или прошло больше 30 секунд). Запустите reset заново."
+reset-started: "&7Вайп запущен..."
+reset-done: "&aГотово: баланс %amount% поставлен %count% игрокам &7(%report%)"
+reset-db-error: "&cОшибка чтения базы EasyEco, вайп не выполнен: %error%"
+wipe-cancelled: "&7Вайп отменён."
+nothing-to-cancel: "&7Нечего отменять."
+db-read-error: "&cОшибка чтения базы EasyEco: %error%"
+startbalance-default: "&aСтартовый баланс на %map% снова берётся из EasyEco: &e%amount%"
+startbalance-set: "&aНовые игроки на карте %map% получат &e%amount%&a. Тем, у кого баланс уже есть, он не меняется."
+
+# --- Ошибки изменения баланса / Balance change errors ---
+error-invalid-amount: "Неверная сумма."
+error-below-min: "Баланс не может быть меньше %amount%."
+error-above-max: "Баланс не может быть больше %amount%."
+error-database-read: "Ошибка чтения базы EasyEco: %error%"
+error-database-write: "Ошибка записи в базу EasyEco: %error%"
+error-money-gone: "на карте %map% уже нет этих денег"
+
+# --- Консоль и admin-actions.log / Console and admin-actions.log ---
+log-enabled: "EasyEcoKeeper %version% включён. Карты: %maps%"
+log-easyeco-missing: "EasyEco не найден или не включён — EasyEcoKeeper отключается."
+log-easyeco-version: "EasyEcoKeeper проверен с EasyEco 1.6.2, у вас %version%. Если что-то работает не так — проверьте совместимость."
+log-world-economy-off: "В EasyEco выключена world-economy: отдельных балансов по картам нет. Команды работают с группой default."
+log-saved-on-shutdown: "Все несохранённые балансы EasyEco записаны в базу."
+log-save-failed-on-shutdown: "Не удалось сохранить балансы EasyEco при выключении"
+log-load-failed: "Не удалось загрузить балансы игрока %player%"
+log-load-failed-map: "Не удалось загрузить баланс %player% на карте %map%"
+log-flush-failed: "Не удалось сразу сохранить балансы (EasyEco сохранит их сам)"
+log-reset-failed: "Вайп: не удалось изменить баланс %player% на карте %map%"
+log-transfer-failed: "Не удалось перенести перевод для %player%"
+log-audit-write-failed: "Не удалось записать admin-actions.log: %error%"
+audit-transfer-unmatched: "Перевод %amount% для %player% (не в сети) остался в default: не удалось определить карту отправителя"
+audit-transfer-moved: "Перевод %amount% для %player%: %from% -> %to%"
+audit-transfer-withdraw-failed: "Не удалось перенести перевод %amount% у %player%: %error%"
+audit-transfer-credit-failed: "Не удалось зачислить перевод %amount% игроку %player% на %to%, деньги возвращены на %from%: %error%"
