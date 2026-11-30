@@ -1,0 +1,89 @@
+[CENTER][SIZE=6][B]EasyEcoKeeper[/B][/SIZE]
+[SIZE=4]Per-map balances that survive restarts, transfers that land on the right map, and admin tools for map wipes.[/SIZE]
+[I]An add-on for [URL='https://www.spigotmc.org/resources/137114/']EasyEco[/URL] 1.6.2 with world-economy enabled.[/I][/CENTER]
+
+[SIZE=5][B]⚑ Why you need it[/B][/SIZE]
+If your server runs a separate economy on every map (EasyEco [I]world-economy[/I] groups), EasyEco 1.6.2 has a few problems:
+[LIST]
+[*][B]Map balances reset after a restart.[/B] On join EasyEco loads only the internal [I]default[/I] group, so everyone gets the starting balance again, and the first purchase overwrites the real balance in the database.
+[*][B]Money is lost on shutdown.[/B] EasyEco's final save fails.
+[*][B]Transfers land on the wrong map.[/B] Money sent by markets and shops goes to the map where the recipient happens to be, or to [I]default[/I] if they are offline, where it cannot be spent.
+[*][B]No admin tools per map.[/B] EasyEco commands only see the player's current map, and there is no way to wipe one map.
+[/LIST]
+EasyEcoKeeper fixes all of this without modifying EasyEco. It works through EasyEco's own cache and database, so EasyEco's autosave never overwrites its changes.
+
+[SIZE=5][B]✨ Features[/B][/SIZE]
+[LIST]
+[*][B]Balances survive restarts:[/B] every map balance is loaded when the player joins.
+[*][B]Safe shutdown:[/B] all unsaved balances are written to the database before EasyEco stops.
+[*][B]Transfers go to the sender's map:[/B] Vault payments (markets, shops, other plugins' /pay) are credited to the map where the [B]sender[/B] was, even if the recipient is on another map or offline. The recipient gets a chat message saying which map the money went to.
+[*][B]Map wipe:[/B] set one amount for every player on one map, or on all maps, with a confirmation step.
+[*][B]Balance editing:[/B] set, give, take and move money for online and offline players on any map.
+[*][B]Per-map starting balance[/B] for players who are new to a map.
+[*][B]Audit log:[/B] every admin action and moved transfer is written to admin-actions.log and to EasyEco's history.
+[*]Maps can be given as a group name, a short name or a world name; full tab completion.
+[/LIST]
+
+[SIZE=5][B]☑ Requirements[/B][/SIZE]
+[LIST]
+[*][B]EasyEco 1.6.2[/B] with [I]economy.world-economy.enabled: true[/I].
+[*][B]Minecraft 1.21.x[/B] server with Bukkit plugin support: Paper, Spigot or a NeoForge + Bukkit hybrid (built for Youer 1.21.1).
+[*][B]Java 21+.[/B]
+[*]Vault or VaultUnlocked, as usual for EasyEco.
+[/LIST]
+
+[SIZE=5][B]⬇ Installation[/B][/SIZE]
+[LIST=1]
+[*]Make sure EasyEco is installed and world-economy is enabled.
+[*]Put EasyEcoKeeper-<version>.jar into the plugins folder.
+[*]Restart the server.
+[/LIST]
+No configuration is required: loading, saving and transfer routing work right away.
+
+[SIZE=5][B]⚙ Commands[/B][/SIZE]
+Main command [B]/ecokeeper[/B], alias [B]/ek[/B]. All commands work for offline players and from the console.
+[LIST]
+[*][B]/ek groups[/B] — maps, their worlds and starting balances.
+[*][B]/ek balance <player>[/B] — a player's balance on every map.
+[*][B]/ek set <player> <map> <amount>[/B] — set the balance on a map.
+[*][B]/ek give <player> <map> <amount>[/B] — add money on a map.
+[*][B]/ek take <player> <map> <amount>[/B] — take money on a map.
+[*][B]/ek transfer <player> <from> <to> <amount|all>[/B] — move money between maps.
+[*][B]/ek reset <map|all> <amount>[/B] — wipe: set the amount for every player on the map.
+[*][B]/ek confirm[/B] / [B]/ek cancel[/B] — confirm or cancel a wipe (30 seconds).
+[*][B]/ek startbalance <map> <amount|default>[/B] — starting balance for newcomers on a map.
+[*][B]/ek reload[/B] — reload config.yml.
+[/LIST]
+
+[SIZE=5][B]★ Permissions[/B][/SIZE]
+[LIST]
+[*][B]easyecokeeper.admin[/B] — all /ek commands. Default: OP.
+[/LIST]
+Regular players need no permissions.
+
+[SIZE=5][B]♻ Map wipe in 3 steps[/B][/SIZE]
+[LIST=1]
+[*]Back up [I]plugins/EasyEco/database.db[/I]. A wipe cannot be undone by command.
+[*][B]/ek reset survival 500[/B] — shows how many players will be affected.
+[*][B]/ek confirm[/B] within 30 seconds.
+[/LIST]
+Only money is changed; other maps stay untouched. Optionally run [B]/ek startbalance survival 500[/B] for players who have not visited that map yet.
+
+[SIZE=5][B]⚙ Configuration[/B][/SIZE]
+[LIST]
+[*][B]starting-balance[/B] — per-map starting balance; maps not listed use EasyEco's value.
+[*][B]route-transfers-to-sender-map[/B] — turn transfer routing on or off.
+[*][B]transfer-match-window-ms[/B] — how close in time a withdrawal and a deposit must be to count as one transfer (default 2000).
+[*][B]group-names[/B] — map names shown to players.
+[*][B]messages.transfer-moved[/B] — the message about a moved transfer (%amount%, %map%).
+[/LIST]
+
+[SIZE=5][B]⚑ Notes[/B][/SIZE]
+[LIST]
+[*]Do not rename existing EasyEco groups: money is stored by group name.
+[*]Payments with no player sender (plugin rewards, console) stay where EasyEco put them and are logged; move them with /ek transfer.
+[*]EasyEco's own /pay already credits the sender's map and is left alone.
+[/LIST]
+
+[I]EasyEcoKeeper is an unofficial add-on and is not affiliated with the author of EasyEco.[/I]
+© 2026 Igrobar. All rights reserved.

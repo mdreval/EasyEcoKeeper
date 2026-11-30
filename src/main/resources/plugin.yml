@@ -1,0 +1,19 @@
+name: EasyEcoKeeper
+version: '${version}'
+main: com.igrobar.easyecokeeper.EasyEcoKeeper
+api-version: '1.21'
+author: igrobar
+description: Keeps EasyEco world-group balances across restarts and adds admin tools for per-map wipes.
+depend: [EasyEco]
+
+commands:
+  ecokeeper:
+    description: EasyEcoKeeper admin commands.
+    aliases: [ek]
+    usage: /<command> help
+    permission: easyecokeeper.admin
+
+permissions:
+  easyecokeeper.admin:
+    description: Access to all EasyEcoKeeper commands.
+    default: op

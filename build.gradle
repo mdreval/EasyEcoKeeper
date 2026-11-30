@@ -1,0 +1,61 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.igrobar'
+// version берётся из gradle.properties / version comes from gradle.properties
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    // EasyEco нет в обычном Maven, но Modrinth отдаёт его как Maven-артефакт
+    // EasyEco is not on regular Maven, but Modrinth serves it as a Maven artifact
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT'
+    // Если положить EasyEco-1.6.2.jar в libs/, сборка возьмёт его оттуда (удобно без интернета)
+    // If EasyEco-1.6.2.jar is placed in libs/, the build uses it instead (handy offline)
+    if (file('libs/EasyEco-1.6.2.jar').exists()) {
+        compileOnly files('libs/EasyEco-1.6.2.jar')
+    } else {
+        compileOnly 'maven.modrinth:easyeco1:1.6.2'
+    }
+}
+
+processResources {
+    filteringCharset = 'UTF-8'
+    inputs.property 'version', project.version
+    filesMatching('plugin.yml') {
+        expand(version: project.version)
+    }
+}
+
+jar {
+    archiveBaseName = 'EasyEcoKeeper'
+    manifest {
+        attributes('Implementation-Title': 'EasyEcoKeeper', 'Implementation-Version': project.version)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
